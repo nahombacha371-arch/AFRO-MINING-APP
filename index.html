@@ -3,9 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>AFRO Mining App</title>
+    <title>AFRO MINING APP</title>
+    <!-- Telegram WebApp Script -->
     <script src="https://telegram.org"></script>
     <style>
+        :root {
+            --bg-dark: #09090b;
+            --card-bg: #18181b;
+            --gold: #f59e0b;
+            --gold-glow: rgba(245, 158, 11, 0.4);
+            --green: #10b981;
+            --text-main: #ffffff;
+            --text-muted: #a1a1aa;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -14,123 +25,117 @@
             user-select: none;
             -webkit-tap-highlight-color: transparent;
         }
+
         body {
-            background-color: #0b0b0d;
-            color: #ffffff;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
-            min-height: 100vh;
-            padding-bottom: 85px;
+            justify-content: space-between;
+            overflow-x: hidden;
+            padding-bottom: 80px;
         }
-        /* Top Header */
+
+        /* Header */
         .header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 15px 18px;
+            padding: 16px 20px;
+            background: rgba(24, 24, 27, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #27272a;
         }
+
         .user-info {
             display: flex;
             align-items: center;
             gap: 10px;
         }
+
         .avatar {
             width: 38px;
             height: 38px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #e2b887, #8a6236);
+            background: linear-gradient(135deg, #f59e0b, #b45309);
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: bold;
-            color: #000;
             font-size: 16px;
         }
-        .username-box h4 {
+
+        .user-details h4 {
             font-size: 14px;
-            letter-spacing: 0.5px;
-        }
-        .username-box p {
-            font-size: 12px;
-            color: #8e8e93;
-        }
-        .top-balance {
-            background: #18181c;
-            border: 1px solid #2c2c32;
-            padding: 6px 12px;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 12px;
             font-weight: 600;
         }
-        .top-balance span {
-            color: #e2b887;
+
+        .user-details span {
+            font-size: 12px;
+            color: var(--text-muted);
         }
 
-        /* Pages */
-        .page {
-            display: none;
-            padding: 10px 18px;
-            animation: fadeIn 0.2s ease-in-out;
-        }
-        .page.active {
-            display: block;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(5px); }
-            to { opacity: 1; transform: translateY(0); }
+        .badge {
+            background: #27272a;
+            border: 1px solid #3f3f46;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gold);
         }
 
-        /* Home Page */
+        /* Main Balance */
         .balance-section {
             text-align: center;
-            margin: 15px 0 25px;
+            margin-top: 20px;
+            padding: 0 20px;
         }
-        .main-balance {
-            font-size: 38px;
+
+        .balance-amount {
+            font-size: 42px;
             font-weight: 800;
-            background: linear-gradient(90deg, #ffffff, #e2b887);
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #fde68a, #f59e0b);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
+
         .usd-value {
-            color: #32d74b;
+            color: var(--green);
             font-size: 15px;
             font-weight: 600;
             margin-top: 4px;
         }
+
         .rate-pill {
             display: inline-block;
-            background: #18181c;
-            border: 1px solid #2c2c32;
-            padding: 5px 14px;
+            background: #18181b;
+            border: 1px solid #27272a;
+            padding: 4px 12px;
             border-radius: 15px;
             font-size: 12px;
-            color: #a0a0a5;
-            margin-top: 10px;
-        }
-        .rate-pill span {
-            color: #e2b887;
-            font-weight: bold;
+            color: var(--text-muted);
+            margin-top: 8px;
         }
 
-        /* Tap Coin */
-        .coin-container {
+        /* Tap Coin Area */
+        .tap-container {
             display: flex;
             justify-content: center;
             align-items: center;
-            margin: 20px 0 30px;
+            margin: 25px 0;
             position: relative;
         }
+
         .coin-btn {
             width: 210px;
             height: 210px;
             border-radius: 50%;
-            background: radial-gradient(circle, #2a2218 0%, #12100e 70%, #8a6236 100%);
-            border: 6px solid #c59b6d;
-            box-shadow: 0 0 35px rgba(226, 184, 135, 0.25);
+            background: radial-gradient(circle at 30% 30%, #fbbf24, #d97706, #78350f);
+            border: 8px solid #f59e0b;
+            box-shadow: 0 0 45px var(--gold-glow), inset 0 0 20px rgba(0,0,0,0.5);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -138,157 +143,124 @@
             cursor: pointer;
             transition: transform 0.08s ease;
         }
+
         .coin-btn:active {
             transform: scale(0.94);
         }
+
         .coin-logo {
-            font-size: 46px;
+            font-size: 54px;
             font-weight: 900;
-            color: #e2b887;
-            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.4);
         }
+
         .coin-sub {
             font-size: 12px;
-            color: #a0a0a5;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #fef3c7;
             margin-top: 4px;
         }
-        .floating-plus {
+
+        /* Floating +1 animation */
+        .float-text {
             position: absolute;
-            color: #e2b887;
-            font-size: 22px;
-            font-weight: bold;
+            color: #fde68a;
+            font-size: 24px;
+            font-weight: 800;
             pointer-events: none;
             animation: floatUp 0.8s ease-out forwards;
         }
+
         @keyframes floatUp {
-            0% { opacity: 1; transform: translateY(0); }
-            100% { opacity: 0; transform: translateY(-70px); }
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-80px) scale(1.2); }
         }
 
-        /* Cards */
+        /* Energy Bar */
+        .energy-box {
+            padding: 0 24px;
+            margin-bottom: 15px;
+        }
+
+        .energy-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .progress-bg {
+            width: 100%;
+            height: 10px;
+            background: #27272a;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #f59e0b, #10b981);
+            border-radius: 10px;
+            transition: width 0.2s;
+        }
+
+        /* Auto Mining Claim Button */
+        .claim-box {
+            padding: 0 20px;
+            margin-bottom: 15px;
+        }
+
+        .claim-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            color: #000;
+            font-weight: 800;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        /* Pages (Tabs) */
+        .page {
+            display: none;
+            padding: 20px;
+        }
+        .page.active {
+            display: block;
+        }
+
         .card {
-            background: #16161a;
-            border: 1px solid #26262c;
+            background: var(--card-bg);
+            border: 1px solid #27272a;
             border-radius: 16px;
             padding: 16px;
-            margin-bottom: 14px;
-        }
-        .card-row {
+            margin-bottom: 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
-            font-size: 14px;
-        }
-        .progress-bg {
-            width: 100%;
-            height: 8px;
-            background: #26262c;
-            border-radius: 10px;
-            overflow: hidden;
-            margin-bottom: 8px;
-        }
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #c59b6d, #e2b887);
-            width: 0%;
-            transition: width 0.2s;
-        }
-        .progress-fill.green {
-            background: #32d74b;
-        }
-        .card-note {
-            font-size: 12px;
-            color: #8e8e93;
         }
 
-        /* Buttons */
-        .btn-gold {
-            width: 100%;
-            background: linear-gradient(90deg, #d4a373, #e2b887);
+        .card-btn {
+            background: var(--gold);
             color: #000;
             border: none;
-            padding: 14px;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-            margin-top: 8px;
-        }
-        .btn-dark {
-            background: #242429;
-            color: #fff;
-            border: 1px solid #36363d;
-            padding: 10px 16px;
+            padding: 8px 16px;
             border-radius: 10px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .btn-small {
-            background: #fff;
-            color: #000;
-            border: none;
-            padding: 7px 16px;
-            border-radius: 20px;
             font-weight: 700;
             font-size: 13px;
             cursor: pointer;
-        }
-        .btn-small.done {
-            background: #32d74b;
-            color: #000;
         }
 
-        /* Refer & Tasks */
-        .page-title {
-            text-align: center;
-            font-size: 26px;
-            font-weight: 700;
-            margin-bottom: 6px;
-        }
-        .page-sub {
-            text-align: center;
-            color: #8e8e93;
-            font-size: 13px;
-            margin-bottom: 20px;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-        .stat-box {
-            background: #16161a;
-            border: 1px solid #26262c;
-            border-radius: 14px;
-            padding: 14px 8px;
-            text-align: center;
-        }
-        .stat-box h3 {
-            font-size: 20px;
-            margin-bottom: 4px;
-            color: #e2b887;
-        }
-        .stat-box p {
-            font-size: 11px;
-            color: #8e8e93;
-        }
-        .invite-box {
-            background: #101013;
-            border: 1px solid #2c2c32;
-            padding: 12px;
-            border-radius: 10px;
-            font-size: 12px;
-            color: #a0a0a5;
-            word-break: break-all;
-            margin: 10px 0;
-        }
-        .btn-group {
-            display: grid;
-            grid-template-columns: 1fr 1.5fr;
-            gap: 10px;
+        .card-btn.done {
+            background: #27272a;
+            color: var(--green);
         }
 
         /* Bottom Navigation */
@@ -298,61 +270,91 @@
             left: 0;
             width: 100%;
             background: #121215;
-            border-top: 1px solid #242429;
+            border-top: 1px solid #27272a;
             display: flex;
             justify-content: space-around;
-            padding: 10px 0 14px;
+            padding: 10px 0;
             z-index: 100;
         }
+
         .nav-item {
             display: flex;
             flex-direction: column;
             align-items: center;
-            color: #7c7c82;
+            color: var(--text-muted);
             font-size: 11px;
+            font-weight: 600;
             cursor: pointer;
             gap: 4px;
         }
+
         .nav-item.active {
-            color: #e2b887;
-            font-weight: 600;
+            color: var(--gold);
         }
+
         .nav-icon {
             font-size: 20px;
-        }
-        input.wallet-input {
-            width: 100%;
-            background: #101013;
-            border: 1px solid #323238;
-            color: #fff;
-            padding: 12px;
-            border-radius: 10px;
-            margin-top: 8px;
-            font-size: 13px;
         }
     </style>
 </head>
 <body>
 
-    <!-- Top Bar -->
+    <!-- Top Header -->
     <div class="header">
         <div class="user-info">
             <div class="avatar" id="userAvatar">A</div>
-            <div class="username-box">
+            <div class="user-details">
                 <h4 id="userName">AFRO MINER</h4>
-                <p id="userHandle">@afro_user</p>
+                <span id="userHandle">@afro_user</span>
             </div>
         </div>
-        <div class="top-balance">
-            🪙 <span id="headerBalance">0.00 AFRO</span>
+        <div class="badge">⚡ Lv.1 Miner</div>
+    </div>
+
+    <!-- TAB 1: MINE -->
+    <div id="tab-mine" class="page active">
+        <div class="balance-section">
+            <div class="balance-amount" id="balanceDisplay">0.000 AFRO</div>
+            <div class="usd-value" id="usdDisplay">≈ $0.00 USD</div>
+            <div class="rate-pill">1 AFRO = $0.8351</div>
+        </div>
+
+        <div class="tap-container" id="tapZone">
+            <div class="coin-btn" id="coinBtn">
+                <div class="coin-logo">AFRO</div>
+                <div class="coin-sub">TAP TO MINE</div>
+            </div>
+        </div>
+
+        <div class="energy-box">
+            <div class="energy-header">
+                <span>⚡ Energy</span>
+                <span id="energyText">1000 / 1000</span>
+            </div>
+            <div class="progress-bg">
+                <div class="progress-fill" id="energyBar"></div>
+            </div>
+        </div>
+
+        <div class="claim-box">
+            <button class="claim-btn" id="autoClaimBtn" onclick="claimAutoMining()">
+                ⛏️ Claim Auto-Mining (+0.050 AFRO)
+            </button>
         </div>
     </div>
 
-    <!-- HOME PAGE -->
-    <div id="page-home" class="page active">
-        <div class="balance-section">
-            <div class="main-balance"><span id="mainBalance">0.000</span> AFRO</div>
-            <div class="usd-value">≈ $<span id="usdBalance">0.00</span> USD</div>
-            <div class="rate-pill">1 AFRO <span>$0.8351</span></div>
+    <!-- TAB 2: TASKS (More Engagement & Viewers) -->
+    <div id="tab-tasks" class="page">
+        <h3 style="margin-bottom: 15px;">🎯 Daily Tasks & Rewards</h3>
+        
+        <div class="card">
+            <div>
+                <h4>🎁 Daily Check-in</h4>
+                <p style="font-size: 12px; color: var(--gold);">+5.000 AFRO</p>
+            </div>
+            <button class="card-btn" id="dailyBtn" onclick="claimTask('dailyBtn', 5)">Claim</button>
         </div>
 
+        <div class="card">
+            <div>
+                <h4>📢 Join Official Channel</h4>
