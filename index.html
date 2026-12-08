@@ -1,8 +1,8 @@
-import asyncio
 import hashlib
 import hmac
 import json
 import sqlite3
+import threading
 import time
 from urllib.parse import parse_qsl
 
@@ -10,8 +10,8 @@ import uvicorn
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update, WebAppInfo
-from telegram.ext import Application, CommandHandler, ContextTypes
+from telegram import Bot, InlineKeyboardButton, InlineKeyboardMarkup, Update, WebAppInfo
+from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes
 
 # ================= CONFIGURATION =================
 BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"
@@ -19,7 +19,9 @@ WEBAPP_URL = "https://YOUR-HTTPS-DOMAIN.COM"
 MIN_WITHDRAW = 50.0
 AFRO_TO_USD = 0.8351
 JOIN_LINK = "https://t.me/AFROMININGBOT1"
-TARGET_CHAT = "@AFROMININGBOT1"  # Must be a group/channel where your bot is Admin
+
+# Replace with your real public group/channel @username or -100... chat ID (bot must be Admin there)
+TARGET_CHAT = "@AFROMININGBOT1"
 
 MAX_ENERGY = 1000
 ENERGY_REGEN_PER_SEC = 1.0
@@ -39,188 +41,37 @@ HTML_PAGE = """<!DOCTYPE html>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
-    body {
-      background: #060608;
-      color: #ffffff;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
-    .app {
-      width: 100%;
-      max-width: 430px;
-      margin: 0 auto;
-      padding: 14px 16px 88px;
-      flex: 1;
-    }
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 26px;
-    }
+    body { background: #060608; color: #ffffff; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+    .app { width: 100%; max-width: 430px; margin: 0 auto; padding: 14px 16px 88px; flex: 1; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
     .profile { display: flex; align-items: center; gap: 11px; }
-    .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: #e39b16;
-      color: #141008;
-      font-weight: 800;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .uname { font-weight: 700; font-size: 14px; letter-spacing: 0.4px; color: #f9fafb; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: #e39b16; color: #141008; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+    .uname { font-weight: 700; font-size: 14px; color: #f9fafb; }
     .ulevel { font-size: 12px; color: #8b909a; margin-top: 2px; }
-    .top-bal {
-      background: #131418;
-      border: 1px solid rgba(255,255,255,0.07);
-      padding: 9px 15px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 13px;
-      color: #f3f4f6;
-    }
-
-    .hero { text-align: center; margin-bottom: 28px; }
+    .top-bal { background: #131418; border: 1px solid rgba(255,255,255,0.07); padding: 9px 15px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+    .hero { text-align: center; margin-bottom: 26px; }
     .hero-bal { font-size: 46px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.08; }
     .hero-usd { font-size: 14px; color: #8b909a; margin-top: 6px; }
-    .rate-badge {
-      display: inline-block;
-      margin-top: 12px;
-      background: #131418;
-      border: 1px solid rgba(255,255,255,0.07);
-      color: #d1d5db;
-      font-size: 12px;
-      font-weight: 500;
-      padding: 6px 14px;
-      border-radius: 999px;
-    }
-
-    .coin-wrap { display: flex; justify-content: center; align-items: center; margin: 14px 0 34px; }
-    .coin-btn {
-      width: 228px;
-      height: 228px;
-      border-radius: 50%;
-      border: 4px solid rgba(255, 214, 70, 0.35);
-      background: radial-gradient(circle at 35% 28%, #ffd84d 0%, #f0a818 65%, #d6890c 100%);
-      box-shadow: 0 0 65px rgba(240, 168, 24, 0.32), inset 0 0 18px rgba(255,255,255,0.22);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: transform 0.08s ease;
-    }
+    .rate-badge { display: inline-block; margin-top: 12px; background: #131418; border: 1px solid rgba(255,255,255,0.07); color: #d1d5db; font-size: 12px; padding: 6px 14px; border-radius: 999px; }
+    .coin-wrap { display: flex; justify-content: center; align-items: center; margin: 14px 0 32px; }
+    .coin-btn { width: 224px; height: 224px; border-radius: 50%; border: 4px solid rgba(255, 214, 70, 0.35); background: radial-gradient(circle at 35% 28%, #ffd84d 0%, #f0a818 65%, #d6890c 100%); box-shadow: 0 0 65px rgba(240, 168, 24, 0.32); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; transition: transform 0.08s ease; }
     .coin-btn:active { transform: scale(0.94); }
-    .coin-title { font-size: 30px; font-weight: 900; color: #161108; letter-spacing: 0.4px; }
+    .coin-title { font-size: 30px; font-weight: 900; color: #161108; }
     .coin-sub { font-size: 11px; font-weight: 700; color: #2a200c; letter-spacing: 0.7px; margin-top: 3px; }
-
-    .card {
-      background: #101115;
-      border: 1px solid rgba(255,255,255,0.07);
-      border-radius: 18px;
-      padding: 15px;
-      margin-bottom: 12px;
-    }
-    .energy-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
+    .card { background: #101115; border: 1px solid rgba(255,255,255,0.07); border-radius: 18px; padding: 15px; margin-bottom: 12px; }
+    .energy-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
     .energy-label { color: #f5b82e; }
     .energy-val { color: #e5e7eb; font-variant-numeric: tabular-nums; }
-    .progress-bg {
-      width: 100%;
-      height: 8px;
-      background: #23252d;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 14px;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, #e59a14, #ffd447);
-      transition: width 0.2s ease;
-    }
-    .primary-btn {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 13px;
-      background: linear-gradient(90deg, #e69d15, #f5b82e);
-      color: #151008;
-      font-weight: 800;
-      font-size: 15px;
-      cursor: pointer;
-    }
-    .secondary-btn {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.08);
-      background: #181a20;
-      color: #f3f4f6;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      margin-top: 9px;
-    }
-    input {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.1);
-      background: #090a0d;
-      color: #fff;
-      font-size: 14px;
-      margin-top: 8px;
-    }
-    .notice {
-      display: none;
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 12px;
-      background: #1b170f;
-      border: 1px solid rgba(245, 184, 46, 0.35);
-      font-size: 13px;
-      line-height: 1.5;
-    }
+    .progress-bg { width: 100%; height: 8px; background: #23252d; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .progress-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #e59a14, #ffd447); transition: width 0.2s ease; }
+    .primary-btn { width: 100%; padding: 14px; border: none; border-radius: 13px; background: linear-gradient(90deg, #e69d15, #f5b82e); color: #151008; font-weight: 800; font-size: 15px; cursor: pointer; }
+    .secondary-btn { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); background: #181a20; color: #f3f4f6; font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 9px; }
+    input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: #090a0d; color: #fff; font-size: 14px; margin-top: 8px; }
+    .notice { display: none; margin-top: 12px; padding: 12px; border-radius: 12px; background: #1b170f; border: 1px solid rgba(245, 184, 46, 0.35); font-size: 13px; line-height: 1.5; }
     .panel { display: none; }
     .panel.active { display: block; }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #090a0d;
-      border-top: 1px solid rgba(255,255,255,0.07);
-      display: flex;
-      justify-content: space-around;
-      padding: 9px 0 12px;
-      z-index: 50;
-    }
-    .nav-item {
-      background: none;
-      border: none;
-      color: #6b707a;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #090a0d; border-top: 1px solid rgba(255,255,255,0.07); display: flex; justify-content: space-around; padding: 9px 0 12px; z-index: 50; }
+    .nav-item { background: none; border: none; color: #6b707a; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; cursor: pointer; }
     .nav-item.active { color: #f5b82e; }
     .nav-ico { font-size: 19px; line-height: 1; }
   </style>
@@ -437,7 +288,7 @@ HTML_PAGE = """<!DOCTYPE html>
 """
 
 app = FastAPI()
-tg_app = Application.builder().token(BOT_TOKEN).build()
+bot_client = Bot(token=BOT_TOKEN)
 
 
 def get_db():
@@ -540,7 +391,7 @@ def sync_user_state(user: dict) -> sqlite3.Row:
 
 async def check_joined(user_id: int) -> bool:
     try:
-        member = await tg_app.bot.get_chat_member(chat_id=TARGET_CHAT, user_id=user_id)
+        member = await bot_client.get_chat_member(chat_id=TARGET_CHAT, user_id=user_id)
         return member.status in ("member", "administrator", "creator")
     except Exception:
         return False
@@ -714,30 +565,21 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         [InlineKeyboardButton("📢 Join Group", url=JOIN_LINK)],
     ])
     await update.message.reply_text(
-        "👋 እንኳን ወደ *AFRO MINING BOT* በደህና መጡ!\n"
-        "ለመጀመር ከታች ያለውን ቁልፍ ይጫኑ።",
+        "👋 እንኳን ወደ *AFRO MINING BOT* በደህና መጡ!\nለመጀመር ከታች ያለውን ቁልፍ ይጫኑ።",
         reply_markup=keyboard,
         parse_mode="Markdown",
     )
 
 
-tg_app.add_handler(CommandHandler("start", start_cmd))
-
-
-async def main():
-    await tg_app.initialize()
-    await tg_app.start()
-    await tg_app.updater.start_polling()
-
-    config = uvicorn.Config(app, host="0.0.0.0", port=8000, log_level="info")
-    server = uvicorn.Server(config)
-    try:
-        await server.serve()
-    finally:
-        await tg_app.updater.stop()
-        await tg_app.stop()
-        await tg_app.shutdown()
+def run_telegram_polling():
+    if BOT_TOKEN == "YOUR_BOT_TOKEN_HERE":
+        print("Set BOT_TOKEN before running Telegram bot.")
+        return
+    tg_app = ApplicationBuilder().token(BOT_TOKEN).build()
+    tg_app.add_handler(CommandHandler("start", start_cmd))
+    tg_app.run_polling(stop_signals=None)
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    threading.Thread(target=run_telegram_polling, daemon=True).start()
+    uvicorn.run(app, host="0.0.0.0", port=8000)
