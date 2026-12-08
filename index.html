@@ -134,3 +134,616 @@ HTML_PAGE = """<!DOCTYPE html>
       padding: 14px;
       margin-bottom: 12px;
     }
+    .energy-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .energy-top span:first-child { color: #fbbf24; }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #24262f;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--gold2), var(--gold1));
+      transition: width 0.2s ease;
+    }
+    .gold-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--gold2), var(--gold1));
+      color: #151109;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .dark-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #1a1b22;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #090a0d;
+      color: #fff;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .am-notice {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #1b1811;
+      border: 1px solid rgba(255, 212, 59, 0.35);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0a0b0e;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 12px;
+      z-index: 50;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      color: #6b7280;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { color: var(--gold1); }
+    .tab-btn .ico { font-size: 18px; line-height: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="profile">
+        <div class="avatar" id="avatar">A</div>
+        <div>
+          <div class="uname" id="uname">AFRO MINER</div>
+          <div class="ulevel">Level 1 • Bronze</div>
+        </div>
+      </div>
+      <div class="bal-pill" id="topBal">0.00 AFRO</div>
+    </div>
+
+    <div id="panel-mine" class="panel active">
+      <div class="hero">
+        <div class="hero-bal" id="heroBal">0.000</div>
+        <div class="hero-usd" id="heroUsd">≈ $0.00 USD</div>
+        <div class="rate-pill" id="ratePill">1 AFRO = $0.8351</div>
+      </div>
+
+      <div class="mine-center">
+        <div class="mine-circle" id="mineCoin">
+          <div class="coin-label">AFRO</div>
+          <div class="coin-sub">TAP TO MINE</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="energy-top">
+          <span>⚡ Energy</span>
+          <span id="energyTxt">1000 / 1000</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="energyBar"></div>
+        </div>
+        <button class="gold-btn" id="autoBtn" onclick="startAutoMine()">🚀 Start Auto-Mining</button>
+        <button class="dark-btn" onclick="claimAd()">📺 Watch Ad (+250 Energy & +2 AFRO)</button>
+        <div class="am-notice" id="mineNotice"></div>
+      </div>
+    </div>
+
+    <div id="panel-tasks" class="panel">
+      <div class="card">
+        <h3 style="margin-bottom:8px;">Tasks</h3>
+        <p class="ulevel" style="margin-bottom:12px;">Join our official group/channel before connecting wallet or withdrawing.</p>
+        <button class="gold-btn" onclick="openGroup()">📢 Join https://t.me/AFROMININGBOT1</button>
+      </div>
+    </div>
+
+    <div id="panel-friends" class="panel">
+      <div class="card">
+        <h3 style="margin-bottom:8px;">Friends</h3>
+        <p class="ulevel" style="margin-bottom:12px;">Invite friends to reach the 50 AFRO minimum withdrawal faster.</p>
+        <button class="gold-btn" onclick="shareInvite()">📤 Share Invite Link</button>
+      </div>
+    </div>
+
+    <div id="panel-wallet" class="panel">
+      <div class="card">
+        <h3 style="margin-bottom:6px;">Wallet & Withdraw</h3>
+        <p class="ulevel" style="margin-bottom:12px;">Minimum: <b>50 AFRO</b> • Payout time: <b>7 days</b></p>
+        <button class="gold-btn" onclick="checkWithdraw()">Withdraw</button>
+
+        <div id="walletBox" style="display:none; margin-top:12px;">
+          <input id="walletAddr" type="text" placeholder="Enter Wallet Address" />
+          <button class="gold-btn" style="margin-top:10px;" onclick="submitWithdraw()">Connect Wallet & Withdraw</button>
+        </div>
+
+        <div class="am-notice" id="walletNotice"></div>
+        <button class="dark-btn" id="joinNowBtn" style="display:none;" onclick="openGroup()">Join Group Now</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-bar">
+    <button class="tab-btn active" id="tab-mine" onclick="switchPanel('mine')"><span class="ico">⛏️</span><span>Mine</span></button>
+    <button class="tab-btn" id="tab-tasks" onclick="switchPanel('tasks')"><span class="ico">📋</span><span>Tasks</span></button>
+    <button class="tab-btn" id="tab-friends" onclick="switchPanel('friends')"><span class="ico">👥</span><span>Friends</span></button>
+    <button class="tab-btn" id="tab-wallet" onclick="switchPanel('wallet')"><span class="ico">👛</span><span>Wallet</span></button>
+  </nav>
+
+  <script>
+    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); }
+    const initData = (tg && tg.initData) ? tg.initData : "DEV_USER:10001:AFRO_MINER";
+    let joinLink = "https://t.me/AFROMININGBOT1";
+
+    function switchPanel(name) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("panel-" + name).classList.add("active");
+      document.getElementById("tab-" + name).classList.add("active");
+    }
+
+    function openGroup() {
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(joinLink);
+      else window.open(joinLink, "_blank");
+    }
+
+    function shareInvite() {
+      const shareUrl = "https://t.me/share/url?url=" + encodeURIComponent(joinLink) + "&text=" + encodeURIComponent("Join AFRO MINING BOT!");
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+      else window.open(shareUrl, "_blank");
+    }
+
+    function showNotice(id, text, showJoin = false) {
+      const el = document.getElementById(id);
+      el.style.display = "block";
+      el.textContent = text;
+      if (id === "walletNotice") {
+        document.getElementById("joinNowBtn").style.display = showJoin ? "block" : "none";
+      }
+    }
+
+    function render(data) {
+      if (data.join_link) joinLink = data.join_link;
+      const name = (data.name || "AFRO MINER").toUpperCase();
+      document.getElementById("uname").textContent = name;
+      document.getElementById("avatar").textContent = name.charAt(0) || "A";
+      document.getElementById("topBal").textContent = Number(data.balance).toFixed(2) + " AFRO";
+      document.getElementById("heroBal").textContent = Number(data.balance).toFixed(3);
+      document.getElementById("heroUsd").textContent = "≈ $" + Number(data.usd_value).toFixed(2) + " USD";
+      document.getElementById("ratePill").textContent = "1 AFRO = $" + Number(data.rate_usd || 0.8351).toFixed(4);
+      document.getElementById("energyTxt").textContent = `${data.energy} / ${data.max_energy}`;
+      document.getElementById("energyBar").style.width = Math.max(0, Math.min(100, (data.energy / data.max_energy) * 100)) + "%";
+      if (data.wallet_address) document.getElementById("walletAddr").value = data.wallet_address;
+      document.getElementById("autoBtn").textContent = data.auto_mining_active ? "⚡ Auto-Mining Active" : "🚀 Start Auto-Mining";
+    }
+
+    async function loadState() {
+      const res = await fetch("/api/state", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ init_data: initData })
+      });
+      if (res.ok) render(await res.json());
+    }
+
+    document.getElementById("mineCoin").addEventListener("pointerdown", async (e) => {
+      e.preventDefault();
+      const res = await fetch("/api/tap", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ init_data: initData })
+      });
+      if (res.ok) render(await res.json());
+    });
+
+    async function startAutoMine() {
+      const res = await fetch("/api/auto-mine", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ init_data: initData })
+      });
+      if (res.ok) await loadState();
+    }
+
+    async function claimAd() {
+      showNotice("mineNotice", "⏳ ማስታወቂያ በመጫን ላይ ነው...");
+      const res = await fetch("/api/ad-reward", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ init_data: initData })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        render(data);
+        showNotice("mineNotice", data.message_am);
+      }
+    }
+
+    async function checkWithdraw() {
+      document.getElementById("walletBox").style.display = "none";
+      const res = await fetch("/api/withdraw/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ init_data: initData })
+      });
+      const data = await res.json();
+      if (!data.allowed) {
+        showNotice("walletNotice", data.message_am, data.reason === "not_joined");
+        return;
+      }
+      document.getElementById("joinNowBtn").style.display = "none";
+      document.getElementById("walletBox").style.display = "block";
+      showNotice("walletNotice", data.notice_am, false);
+    }
+
+    async function submitWithdraw() {
+      const wallet = document.getElementById("walletAddr").value.trim();
+      const res = await fetch("/api/withdraw/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ init_data: initData, wallet_address: wallet })
+      });
+      const data = await res.json();
+      if (data.success) {
+        await loadState();
+        showNotice("walletNotice", data.message_am, false);
+      } else {
+        showNotice("walletNotice", data.message_am || "Error", Boolean(data.join_link));
+      }
+    }
+
+    loadState();
+    setInterval(loadState, 3000);
+  </script>
+</body>
+</html>
+"""
+
+app = FastAPI()
+tg_app = Application.builder().token(BOT_TOKEN).build()
+
+
+def get_db():
+    conn = sqlite3.connect("afro_bot.db", check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db():
+    with get_db() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                user_id INTEGER PRIMARY KEY,
+                username TEXT,
+                first_name TEXT,
+                balance REAL DEFAULT 0.0,
+                energy INTEGER DEFAULT 1000,
+                last_update REAL,
+                auto_mining_until REAL DEFAULT 0.0,
+                wallet_address TEXT DEFAULT ''
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS withdrawals (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER,
+                wallet_address TEXT,
+                amount REAL,
+                status TEXT,
+                created_at REAL
+            )
+        """)
+
+
+init_db()
+
+
+def verify_telegram_init_data(init_data: str) -> dict:
+    if not init_data:
+        raise HTTPException(status_code=401, detail="Missing initData")
+    if init_data.startswith("DEV_USER:"):
+        parts = init_data.split(":")
+        uid = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 10001
+        uname = parts[2] if len(parts) > 2 else "AFRO_MINER"
+        return {"id": uid, "first_name": uname, "username": "miner"}
+
+    parsed = dict(parse_qsl(init_data, keep_blank_values=True))
+    received_hash = parsed.pop("hash", None)
+    if not received_hash:
+        raise HTTPException(status_code=401, detail="Missing hash")
+
+    data_check_string = "\n".join(f"{k}={v}" for k, v in sorted(parsed.items()))
+    secret_key = hmac.new(b"WebAppData", BOT_TOKEN.encode(), hashlib.sha256).digest()
+    calculated_hash = hmac.new(secret_key, data_check_string.encode(), hashlib.sha256).hexdigest()
+
+    if not hmac.compare_digest(calculated_hash, received_hash):
+        raise HTTPException(status_code=401, detail="Invalid Telegram signature")
+    return json.loads(parsed["user"])
+
+
+def sync_user_state(user: dict) -> sqlite3.Row:
+    now = time.time()
+    uid = int(user["id"])
+    first_name = user.get("first_name", "AFRO MINER")
+    username = user.get("username", "")
+
+    with get_db() as conn:
+        row = conn.execute("SELECT * FROM users WHERE user_id = ?", (uid,)).fetchone()
+        if not row:
+            conn.execute(
+                "INSERT INTO users (user_id, username, first_name, balance, energy, last_update, auto_mining_until) VALUES (?, ?, ?, 0.0, ?, ?, 0.0)",
+                (uid, username, first_name, MAX_ENERGY, now),
+            )
+            row = conn.execute("SELECT * FROM users WHERE user_id = ?", (uid,)).fetchone()
+
+        elapsed = max(0.0, now - (row["last_update"] or now))
+        balance = float(row["balance"])
+        energy = int(row["energy"])
+        auto_until = float(row["auto_mining_until"] or 0.0)
+
+        if auto_until > row["last_update"]:
+            active_end = min(now, auto_until)
+            auto_seconds = max(0.0, active_end - row["last_update"])
+            if auto_seconds > 0 and energy > 0:
+                ticks = min(int(auto_seconds // 2), energy // ENERGY_PER_TAP)
+                if ticks > 0:
+                    balance += ticks * TAP_REWARD
+                    energy -= ticks * ENERGY_PER_TAP
+
+        regen = int(elapsed * ENERGY_REGEN_PER_SEC)
+        if regen > 0:
+            energy = min(MAX_ENERGY, energy + regen)
+
+        conn.execute(
+            "UPDATE users SET first_name = ?, username = ?, balance = ?, energy = ?, last_update = ? WHERE user_id = ?",
+            (first_name, username, round(balance, 4), energy, now, uid),
+        )
+        return conn.execute("SELECT * FROM users WHERE user_id = ?", (uid,)).fetchone()
+
+
+async def check_joined(user_id: int) -> bool:
+    try:
+        member = await tg_app.bot.get_chat_member(chat_id=TARGET_CHAT, user_id=user_id)
+        return member.status in ("member", "administrator", "creator")
+    except Exception:
+        return False
+
+
+class AuthPayload(BaseModel):
+    init_data: str
+
+
+class WithdrawPayload(BaseModel):
+    init_data: str
+    wallet_address: str
+
+
+@app.get("/", response_class=HTMLResponse)
+async def serve_ui():
+    return HTML_PAGE
+
+
+@app.post("/api/state")
+async def get_state(payload: AuthPayload):
+    tg_user = verify_telegram_init_data(payload.init_data)
+    row = sync_user_state(tg_user)
+    return {
+        "user_id": row["user_id"],
+        "name": row["first_name"] or "AFRO MINER",
+        "balance": round(float(row["balance"]), 3),
+        "usd_value": round(float(row["balance"]) * AFRO_TO_USD, 2),
+        "rate_usd": AFRO_TO_USD,
+        "energy": int(row["energy"]),
+        "max_energy": MAX_ENERGY,
+        "auto_mining_active": float(row["auto_mining_until"] or 0.0) > time.time(),
+        "wallet_address": row["wallet_address"] or "",
+        "join_link": JOIN_LINK,
+    }
+
+
+@app.post("/api/tap")
+async def tap_mine(payload: AuthPayload):
+    tg_user = verify_telegram_init_data(payload.init_data)
+    row = sync_user_state(tg_user)
+    energy = int(row["energy"])
+    if energy < ENERGY_PER_TAP:
+        raise HTTPException(status_code=400, detail="Not enough energy")
+
+    new_balance = round(float(row["balance"]) + TAP_REWARD, 4)
+    new_energy = energy - ENERGY_PER_TAP
+    with get_db() as conn:
+        conn.execute(
+            "UPDATE users SET balance = ?, energy = ?, last_update = ? WHERE user_id = ?",
+            (new_balance, new_energy, time.time(), row["user_id"]),
+        )
+    return {
+        "balance": round(new_balance, 3),
+        "usd_value": round(new_balance * AFRO_TO_USD, 2),
+        "rate_usd": AFRO_TO_USD,
+        "energy": new_energy,
+        "max_energy": MAX_ENERGY,
+    }
+
+
+@app.post("/api/auto-mine")
+async def start_auto_mine(payload: AuthPayload):
+    tg_user = verify_telegram_init_data(payload.init_data)
+    row = sync_user_state(tg_user)
+    with get_db() as conn:
+        conn.execute(
+            "UPDATE users SET auto_mining_until = ?, last_update = ? WHERE user_id = ?",
+            (time.time() + 3600, time.time(), row["user_id"]),
+        )
+    return {"auto_mining_active": True}
+
+
+@app.post("/api/ad-reward")
+async def ad_reward(payload: AuthPayload):
+    tg_user = verify_telegram_init_data(payload.init_data)
+    row = sync_user_state(tg_user)
+    new_balance = round(float(row["balance"]) + AD_AFRO_REWARD, 4)
+    new_energy = min(MAX_ENERGY, int(row["energy"]) + AD_ENERGY_REWARD)
+    with get_db() as conn:
+        conn.execute(
+            "UPDATE users SET balance = ?, energy = ?, last_update = ? WHERE user_id = ?",
+            (new_balance, new_energy, time.time(), row["user_id"]),
+        )
+    return {
+        "balance": round(new_balance, 3),
+        "usd_value": round(new_balance * AFRO_TO_USD, 2),
+        "rate_usd": AFRO_TO_USD,
+        "energy": new_energy,
+        "max_energy": MAX_ENERGY,
+        "message_am": f"🎁 ማስታወቂያ በማየት +{AD_ENERGY_REWARD} Energy እና +{AD_AFRO_REWARD} AFRO አግኝተዋል!",
+    }
+
+
+@app.post("/api/withdraw/check")
+async def check_withdraw(payload: AuthPayload):
+    tg_user = verify_telegram_init_data(payload.init_data)
+    row = sync_user_state(tg_user)
+    bal = float(row["balance"])
+    uid = int(row["user_id"])
+
+    if bal < MIN_WITHDRAW:
+        return {
+            "allowed": False,
+            "reason": "min_balance",
+            "message_am": f"⚠️ ለማውጣት (Withdraw) ቢያንስ {int(MIN_WITHDRAW)} AFRO መድረስ አለብዎት። የአሁኑ ቀሪ ሂሳብዎ {bal:.3f} AFRO ነው። እባክዎን ተጨማሪ ያጠራቅሙ።",
+        }
+
+    if not await check_joined(uid):
+        return {
+            "allowed": False,
+            "reason": "not_joined",
+            "join_link": JOIN_LINK,
+            "message_am": f"🚫 ዋሌት ለማገናኘት እና ለማውጣት (Withdraw) መጀመሪያ የእኛን ግሩፕ/ቻናል መቀላቀል አለብዎት። እባክዎን እዚህ ይግቡ፦ {JOIN_LINK} ከተቀላቀሉ በኋላ እንደገና ይሞክሩ።",
+        }
+
+    return {
+        "allowed": True,
+        "wallet_address": row["wallet_address"] or "",
+        "notice_am": "⏳ ማሳሰቢያ፦ ዋሌትዎን ያገናኙ። የማውጣት (Withdraw) ክፍያ በ 7 ቀናት ውስጥ ይጠናቀቃል።",
+    }
+
+
+@app.post("/api/withdraw/submit")
+async def submit_withdraw(payload: WithdrawPayload):
+    tg_user = verify_telegram_init_data(payload.init_data)
+    row = sync_user_state(tg_user)
+    bal = float(row["balance"])
+    uid = int(row["user_id"])
+    wallet = payload.wallet_address.strip()
+
+    if not wallet:
+        raise HTTPException(status_code=400, detail="Wallet address is required")
+
+    if bal < MIN_WITHDRAW:
+        return {
+            "success": False,
+            "message_am": f"⚠️ ለማውጣት ቢያንስ {int(MIN_WITHDRAW)} AFRO ያስፈልጋል። የአሁኑ ሂሳብዎ {bal:.3f} AFRO ነው።",
+        }
+
+    if not await check_joined(uid):
+        return {
+            "success": False,
+            "join_link": JOIN_LINK,
+            "message_am": f"🚫 ዋሌት ለማገናኘት መጀመሪያ እዚህ ይቀላቀሉ፦ {JOIN_LINK} ከተቀላቀሉ በኋላ እንደገና ይሞክሩ።",
+        }
+
+    new_bal = round(bal - MIN_WITHDRAW, 4)
+    now = time.time()
+    with get_db() as conn:
+        conn.execute(
+            "UPDATE users SET balance = ?, wallet_address = ?, last_update = ? WHERE user_id = ?",
+            (new_bal, wallet, now, uid),
+        )
+        conn.execute(
+            "INSERT INTO withdrawals (user_id, wallet_address, amount, status, created_at) VALUES (?, ?, ?, 'pending_7_days', ?)",
+            (uid, wallet, MIN_WITHDRAW, now),
+        )
+
+    return {
+        "success": True,
+        "balance": round(new_bal, 3),
+        "usd_value": round(new_bal * AFRO_TO_USD, 2),
+        "message_am": f"✅ ዋሌትዎ ተያይዟል እና የ {int(MIN_WITHDRAW)} AFRO የማውጣት ጥያቄ ተልኳል። ክፍያው በ 7 ቀናት ውስጥ ይጠናቀቃል።",
+    }
+
+
+async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    keyboard = InlineKeyboardMarkup([
+        [InlineKeyboardButton("⛏️ Open AFRO MINING BOT", web_app=WebAppInfo(url=WEBAPP_URL))],
+        [InlineKeyboardButton("📢 Join Group", url=JOIN_LINK)],
+    ])
+    await update.message.reply_text(
+        "👋 እንኳን ወደ *AFRO MINING BOT* በደህና መጡ!\n"
+        "ለመጀመር ከታች ያለውን ቁልፍ ይጫኑ።",
+        reply_markup=keyboard,
+        parse_mode="Markdown",
+    )
+
+
+tg_app.add_handler(CommandHandler("start", start_cmd))
+
+
+async def main():
+    await tg_app.initialize()
+    await tg_app.start()
+    await tg_app.updater.start_polling()
+
+    config = uvicorn.Config(app, host="0.0.0.0", port=8000, log_level="info")
+    server = uvicorn.Server(config)
+    try:
+        await server.serve()
+    finally:
+        await tg_app.updater.stop()
+        await tg_app.stop()
+        await tg_app.shutdown()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
