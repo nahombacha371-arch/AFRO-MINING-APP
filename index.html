@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AFRO MINING APP</title>
-  <script src="https://telegram.org"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
-    body { background: #0b0c10; color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    body { background: #0b0c10; color: #fff; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
     .header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: #14161f; border-bottom: 1px solid #222533; }
     .user-info { display: flex; align-items: center; gap: 10px; }
     .avatar { width: 36px; height: 36px; border-radius: 50%; background: #facc15; color: #000; font-weight: bold; display: flex; align-items: center; justify-content: center; }
@@ -17,12 +17,13 @@
     .section.active { display: flex; }
     .balance { font-size: 40px; font-weight: 800; color: #facc15; text-align: center; }
     .usd { font-size: 14px; color: #4ade80; text-align: center; margin-top: 4px; }
-    .coin-btn { width: 195px; height: 195px; border-radius: 50%; background: radial-gradient(circle, #fde047, #d97706); border: 6px solid #fef08a; box-shadow: 0 0 35px rgba(250,204,21,0.4); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+    .coin-btn { width: 195px; height: 195px; border-radius: 50%; background: radial-gradient(circle, #fde047, #d97706); border: 6px solid #fef08a; box-shadow: 0 0 35px rgba(250,204,21,0.4); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; }
     .coin-btn:active { transform: scale(0.92); }
     .card { width: 100%; background: #14161f; padding: 15px; border-radius: 15px; border: 1px solid #222533; margin-bottom: 10px; }
     .bar-bg { width: 100%; height: 8px; background: #222533; border-radius: 10px; margin: 8px 0 12px; overflow: hidden; }
-    .bar { height: 100%; background: #facc15; width: 100%; }
+    .bar { height: 100%; background: #facc15; width: 100%; transition: width 0.2s ease; }
     .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; background: #facc15; color: #000; cursor: pointer; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .row { display: flex; justify-content: space-between; align-items: center; }
     .nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 68px; background: #14161f; border-top: 1px solid #222533; display: flex; z-index: 999; }
     .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #64748b; font-size: 12px; gap: 3px; cursor: pointer; }
@@ -68,11 +69,11 @@
       <h3 style="width:100%; margin-bottom:12px;">Tasks</h3>
       <div class="card row">
         <div><b>Join Channel</b><div style="font-size:12px; color:#facc15;">+5.00 AFRO</div></div>
-        <button class="btn" style="width:auto; padding:8px 16px;" onclick="addReward(this, 5)">Claim</button>
+        <button class="btn" id="taskJoinBtn" style="width:auto; padding:8px 16px;" onclick="joinAndClaim(this, 5)">Join & Claim</button>
       </div>
       <div class="card row">
         <div><b>Daily Bonus</b><div style="font-size:12px; color:#facc15;">+2.00 AFRO</div></div>
-        <button class="btn" style="width:auto; padding:8px 16px;" onclick="addReward(this, 2)">Claim</button>
+        <button class="btn" id="taskDailyBtn" style="width:auto; padding:8px 16px;" onclick="addReward(this, 2, 'daily')">Claim</button>
       </div>
     </div>
 
@@ -89,7 +90,7 @@
       <div class="card" style="text-align:center;">
         <div style="font-size:12px; color:#9ca3af;">Total Balance</div>
         <div id="wBal" style="font-size:28px; font-weight:bold; color:#facc15; margin:8px 0;">0.000 AFRO</div>
-        <button class="btn" onclick="alert('Keep mining! Minimum withdrawal is 50 AFRO.')">Withdraw AFRO</button>
+        <button class="btn" onclick="handleWithdraw()">Withdraw AFRO</button>
       </div>
     </div>
   </div>
@@ -102,18 +103,71 @@
   </div>
 
   <script>
+    const JOIN_URL = "https://t.me/AFROMININGBOT1";
+    const MIN_WITHDRAW = 50;
+
     var bal = 0;
     var eng = 1000;
     var mining = false;
     var sec = 7200;
+    var joinedGroup = false;
+    var claimedDaily = false;
+    var userId = "guest";
 
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
-      var u = window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
-      if (u && u.first_name) {
-        document.getElementById('uname').innerText = u.first_name;
-        document.getElementById('av').innerText = u.first_name[0].toUpperCase();
+    var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      var u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (u) {
+        if (u.id) userId = String(u.id);
+        if (u.first_name) {
+          document.getElementById('uname').innerText = u.first_name;
+          document.getElementById('av').innerText = u.first_name[0].toUpperCase();
+        }
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("afro_state_" + userId, JSON.stringify({
+          bal: bal,
+          eng: eng,
+          mining: mining,
+          sec: sec,
+          joinedGroup: joinedGroup,
+          claimedDaily: claimedDaily
+        }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        var raw = localStorage.getItem("afro_state_" + userId);
+        if (!raw) return;
+        var s = JSON.parse(raw);
+        if (typeof s.bal === "number") bal = s.bal;
+        if (typeof s.eng === "number") eng = Math.max(0, Math.min(1000, s.eng));
+        if (typeof s.mining === "boolean") mining = s.mining;
+        if (typeof s.sec === "number") sec = Math.max(0, s.sec);
+        if (typeof s.joinedGroup === "boolean") joinedGroup = s.joinedGroup;
+        if (typeof s.claimedDaily === "boolean") claimedDaily = s.claimedDaily;
+      } catch (e) {}
+
+      if (joinedGroup) {
+        var jBtn = document.getElementById("taskJoinBtn");
+        jBtn.innerText = "Done";
+        jBtn.disabled = true;
+      }
+      if (claimedDaily) {
+        var dBtn = document.getElementById("taskDailyBtn");
+        dBtn.innerText = "Done";
+        dBtn.disabled = true;
+      }
+      if (mining) {
+        var mBtn = document.getElementById("mineBtn");
+        mBtn.style.background = "#1e293b";
+        mBtn.style.color = "#38bdf8";
       }
     }
 
@@ -127,36 +181,49 @@
     }
 
     function tapCoin(e) {
-      if (e) e.preventDefault();
+      if (e && e.cancelable) e.preventDefault();
       if (eng > 0) {
-        bal += 0.010;
+        bal = Number((bal + 0.010).toFixed(3));
         eng -= 1;
         draw();
+        saveState();
       }
     }
 
-    var coinEl = document.getElementById('coin');
-    coinEl.addEventListener('touchstart', tapCoin, { passive: false });
-    coinEl.addEventListener('click', tapCoin);
+    // Use pointerdown so it works cleanly on both mobile touch and desktop click without double-firing
+    document.getElementById('coin').addEventListener('pointerdown', tapCoin);
 
     document.getElementById('mineBtn').addEventListener('click', function() {
-      if (!mining) {
+      if (!mining && sec > 0) {
         mining = true;
         this.style.background = '#1e293b';
         this.style.color = '#38bdf8';
         this.innerText = '⛏️ Mining Active...';
+        saveState();
       }
     });
 
     setInterval(function() {
-      if (eng < 1000) { eng += 1; draw(); }
+      var changed = false;
+      if (eng < 1000) {
+        eng += 1;
+        changed = true;
+      }
       if (mining && sec > 0) {
         sec -= 1;
-        bal += 0.005;
+        bal = Number((bal + 0.005).toFixed(3));
         var m = Math.floor(sec / 60);
         var s = sec % 60;
         document.getElementById('mineBtn').innerText = '⛏️ Mining... ' + m + 'm ' + s + 's';
+        changed = true;
+        if (sec === 0) {
+          mining = false;
+          document.getElementById('mineBtn').innerText = '🚀 Start Auto-Mining';
+        }
+      }
+      if (changed) {
         draw();
+        saveState();
       }
     }, 1000);
 
@@ -169,16 +236,62 @@
       el.classList.add('active');
     }
 
-    function addReward(btn, amt) {
-      bal += amt;
-      draw();
+    function openTelegramUrl(url) {
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, '_blank');
+      }
+    }
+
+    function joinAndClaim(btn, amt) {
+      openTelegramUrl(JOIN_URL);
+      if (!joinedGroup) {
+        joinedGroup = true;
+        bal = Number((bal + amt).toFixed(3));
+        btn.innerText = 'Done';
+        btn.disabled = true;
+        draw();
+        saveState();
+      }
+    }
+
+    function addReward(btn, amt, type) {
+      if (type === 'daily' && claimedDaily) return;
+      if (type === 'daily') claimedDaily = true;
+      bal = Number((bal + amt).toFixed(3));
       btn.innerText = 'Done';
       btn.disabled = true;
+      draw();
+      saveState();
     }
 
     document.getElementById('shareBtn').addEventListener('click', function() {
-      window.open('https://t.me!', '_blank');
+      var shareText = "Join AFRO MINING BOT and mine AFRO!";
+      var shareUrl = "https://t.me/share/url?url=" + encodeURIComponent(JOIN_URL) + "&text=" + encodeURIComponent(shareText);
+      openTelegramUrl(shareUrl);
     });
+
+    function handleWithdraw() {
+      if (bal < MIN_WITHDRAW) {
+        alert('Keep mining! Minimum withdrawal is ' + MIN_WITHDRAW + ' AFRO.');
+        return;
+      }
+      if (!joinedGroup) {
+        alert('መጀመሪያ እዚህ ይቀላቀሉ፦ ' + JOIN_URL);
+        openTelegramUrl(JOIN_URL);
+        return;
+      }
+      var wallet = prompt('Wallet address ያስገቡ (Connect Wallet):');
+      if (!wallet || !wallet.trim()) return;
+      bal = Number((bal - MIN_WITHDRAW).toFixed(3));
+      draw();
+      saveState();
+      alert('✅ ዋሌትዎ ተያይዟል (' + wallet.trim() + ')። የ ' + MIN_WITHDRAW + ' AFRO ማውጫ ጥያቄ ተልኳል፤ ክፍያው በ 7 ቀናት ውስጥ ይጠናቀቃል።');
+    }
+
+    loadState();
+    draw();
   </script>
 </body>
 </html>
