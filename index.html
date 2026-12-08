@@ -19,7 +19,7 @@ WEBAPP_URL = "https://YOUR-HTTPS-DOMAIN.COM"
 MIN_WITHDRAW = 50.0
 AFRO_TO_USD = 0.8351
 JOIN_LINK = "https://t.me/AFROMININGBOT1"
-TARGET_CHAT = "@AFROMININGBOT1"  # Must be a group/channel where bot is Admin
+TARGET_CHAT = "@AFROMININGBOT1"  # Must be a group/channel where your bot is Admin
 
 MAX_ENERGY = 1000
 ENERGY_REGEN_PER_SEC = 1.0
@@ -38,19 +38,10 @@ HTML_PAGE = """<!DOCTYPE html>
   <title>AFRO MINING BOT</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root {
-      --bg: #050507;
-      --card: #111216;
-      --gold1: #ffd43b;
-      --gold2: #e09612;
-      --text: #ffffff;
-      --muted: #9ca3af;
-      --border: rgba(255, 255, 255, 0.08);
-    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
-      background: var(--bg);
-      color: var(--text);
+      background: #060608;
+      color: #ffffff;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -60,61 +51,63 @@ HTML_PAGE = """<!DOCTYPE html>
       width: 100%;
       max-width: 430px;
       margin: 0 auto;
-      padding: 14px 16px 86px;
+      padding: 14px 16px 88px;
       flex: 1;
     }
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 24px;
+      margin-bottom: 26px;
     }
-    .profile { display: flex; align-items: center; gap: 10px; }
+    .profile { display: flex; align-items: center; gap: 11px; }
     .avatar {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      background: #e09612;
-      color: #111;
+      background: #e39b16;
+      color: #141008;
       font-weight: 800;
       font-size: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .uname { font-weight: 700; font-size: 14px; letter-spacing: 0.3px; }
-    .ulevel { font-size: 12px; color: var(--muted); margin-top: 1px; }
-    .bal-pill {
-      background: #14151a;
-      border: 1px solid var(--border);
-      padding: 8px 14px;
+    .uname { font-weight: 700; font-size: 14px; letter-spacing: 0.4px; color: #f9fafb; }
+    .ulevel { font-size: 12px; color: #8b909a; margin-top: 2px; }
+    .top-bal {
+      background: #131418;
+      border: 1px solid rgba(255,255,255,0.07);
+      padding: 9px 15px;
       border-radius: 999px;
       font-weight: 700;
       font-size: 13px;
+      color: #f3f4f6;
     }
 
-    .hero { text-align: center; margin-top: 4px; margin-bottom: 26px; }
-    .hero-bal { font-size: 44px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.1; }
-    .hero-usd { font-size: 14px; color: var(--muted); margin-top: 6px; }
-    .rate-pill {
+    .hero { text-align: center; margin-bottom: 28px; }
+    .hero-bal { font-size: 46px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.08; }
+    .hero-usd { font-size: 14px; color: #8b909a; margin-top: 6px; }
+    .rate-badge {
       display: inline-block;
       margin-top: 12px;
-      background: #14151a;
-      border: 1px solid var(--border);
+      background: #131418;
+      border: 1px solid rgba(255,255,255,0.07);
       color: #d1d5db;
       font-size: 12px;
+      font-weight: 500;
       padding: 6px 14px;
       border-radius: 999px;
     }
 
-    .mine-center { display: flex; justify-content: center; align-items: center; margin: 14px 0 30px; }
-    .mine-circle {
-      width: 220px;
-      height: 220px;
+    .coin-wrap { display: flex; justify-content: center; align-items: center; margin: 14px 0 34px; }
+    .coin-btn {
+      width: 228px;
+      height: 228px;
       border-radius: 50%;
-      border: 4px solid rgba(255, 212, 59, 0.42);
-      background: radial-gradient(circle at 35% 30%, var(--gold1), var(--gold2));
-      box-shadow: 0 0 55px rgba(245, 166, 35, 0.35);
+      border: 4px solid rgba(255, 214, 70, 0.35);
+      background: radial-gradient(circle at 35% 28%, #ffd84d 0%, #f0a818 65%, #d6890c 100%);
+      box-shadow: 0 0 65px rgba(240, 168, 24, 0.32), inset 0 0 18px rgba(255,255,255,0.22);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -123,18 +116,18 @@ HTML_PAGE = """<!DOCTYPE html>
       touch-action: manipulation;
       transition: transform 0.08s ease;
     }
-    .mine-circle:active { transform: scale(0.94); }
-    .coin-label { font-size: 28px; font-weight: 900; color: #16120a; letter-spacing: 0.4px; }
-    .coin-sub { font-size: 11px; font-weight: 700; color: #2b210c; letter-spacing: 0.6px; margin-top: 2px; }
+    .coin-btn:active { transform: scale(0.94); }
+    .coin-title { font-size: 30px; font-weight: 900; color: #161108; letter-spacing: 0.4px; }
+    .coin-sub { font-size: 11px; font-weight: 700; color: #2a200c; letter-spacing: 0.7px; margin-top: 3px; }
 
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+      background: #101115;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 18px;
+      padding: 15px;
       margin-bottom: 12px;
     }
-    .energy-top {
+    .energy-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -142,83 +135,84 @@ HTML_PAGE = """<!DOCTYPE html>
       font-weight: 600;
       margin-bottom: 10px;
     }
-    .energy-top span:first-child { color: #fbbf24; }
-    .bar-track {
+    .energy-label { color: #f5b82e; }
+    .energy-val { color: #e5e7eb; font-variant-numeric: tabular-nums; }
+    .progress-bg {
       width: 100%;
       height: 8px;
-      background: #24262f;
+      background: #23252d;
       border-radius: 999px;
       overflow: hidden;
       margin-bottom: 14px;
     }
-    .bar-fill {
+    .progress-fill {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, var(--gold2), var(--gold1));
+      background: linear-gradient(90deg, #e59a14, #ffd447);
       transition: width 0.2s ease;
     }
-    .gold-btn {
+    .primary-btn {
       width: 100%;
       padding: 14px;
       border: none;
-      border-radius: 12px;
-      background: linear-gradient(90deg, var(--gold2), var(--gold1));
-      color: #151109;
+      border-radius: 13px;
+      background: linear-gradient(90deg, #e69d15, #f5b82e);
+      color: #151008;
       font-weight: 800;
       font-size: 15px;
       cursor: pointer;
     }
-    .dark-btn {
+    .secondary-btn {
       width: 100%;
       padding: 12px;
       border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #1a1b22;
-      color: #fff;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: #181a20;
+      color: #f3f4f6;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
-      margin-top: 8px;
+      margin-top: 9px;
     }
     input {
       width: 100%;
       padding: 12px;
       border-radius: 12px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(255,255,255,0.1);
       background: #090a0d;
       color: #fff;
       font-size: 14px;
       margin-top: 8px;
     }
-    .am-notice {
+    .notice {
       display: none;
       margin-top: 12px;
       padding: 12px;
       border-radius: 12px;
-      background: #1b1811;
-      border: 1px solid rgba(255, 212, 59, 0.35);
+      background: #1b170f;
+      border: 1px solid rgba(245, 184, 46, 0.35);
       font-size: 13px;
       line-height: 1.5;
     }
     .panel { display: none; }
     .panel.active { display: block; }
 
-    .bottom-bar {
+    .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: #0a0b0e;
-      border-top: 1px solid var(--border);
+      background: #090a0d;
+      border-top: 1px solid rgba(255,255,255,0.07);
       display: flex;
       justify-content: space-around;
-      padding: 8px 0 12px;
+      padding: 9px 0 12px;
       z-index: 50;
     }
-    .tab-btn {
+    .nav-item {
       background: none;
       border: none;
-      color: #6b7280;
+      color: #6b707a;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -227,8 +221,8 @@ HTML_PAGE = """<!DOCTYPE html>
       font-weight: 600;
       cursor: pointer;
     }
-    .tab-btn.active { color: var(--gold1); }
-    .tab-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-item.active { color: #f5b82e; }
+    .nav-ico { font-size: 19px; line-height: 1; }
   </style>
 </head>
 <body>
@@ -241,34 +235,34 @@ HTML_PAGE = """<!DOCTYPE html>
           <div class="ulevel">Level 1 • Bronze</div>
         </div>
       </div>
-      <div class="bal-pill" id="topBal">0.00 AFRO</div>
+      <div class="top-bal" id="topBal">0.00 AFRO</div>
     </div>
 
     <div id="panel-mine" class="panel active">
       <div class="hero">
         <div class="hero-bal" id="heroBal">0.000</div>
         <div class="hero-usd" id="heroUsd">≈ $0.00 USD</div>
-        <div class="rate-pill" id="ratePill">1 AFRO = $0.8351</div>
+        <div class="rate-badge" id="rateBadge">1 AFRO = $0.8351</div>
       </div>
 
-      <div class="mine-center">
-        <div class="mine-circle" id="mineCoin">
-          <div class="coin-label">AFRO</div>
+      <div class="coin-wrap">
+        <div class="coin-btn" id="coinBtn">
+          <div class="coin-title">AFRO</div>
           <div class="coin-sub">TAP TO MINE</div>
         </div>
       </div>
 
       <div class="card">
-        <div class="energy-top">
-          <span>⚡ Energy</span>
-          <span id="energyTxt">1000 / 1000</span>
+        <div class="energy-head">
+          <span class="energy-label">⚡ Energy</span>
+          <span class="energy-val" id="energyVal">1000 / 1000</span>
         </div>
-        <div class="bar-track">
-          <div class="bar-fill" id="energyBar"></div>
+        <div class="progress-bg">
+          <div class="progress-fill" id="energyFill"></div>
         </div>
-        <button class="gold-btn" id="autoBtn" onclick="startAutoMine()">🚀 Start Auto-Mining</button>
-        <button class="dark-btn" onclick="claimAd()">📺 Watch Ad (+250 Energy & +2 AFRO)</button>
-        <div class="am-notice" id="mineNotice"></div>
+        <button class="primary-btn" id="autoBtn" onclick="startAutoMine()">🚀 Start Auto-Mining</button>
+        <button class="secondary-btn" onclick="claimAd()">📺 Watch Ad (+250 Energy & +2 AFRO)</button>
+        <div class="notice" id="mineNotice"></div>
       </div>
     </div>
 
@@ -276,7 +270,7 @@ HTML_PAGE = """<!DOCTYPE html>
       <div class="card">
         <h3 style="margin-bottom:8px;">Tasks</h3>
         <p class="ulevel" style="margin-bottom:12px;">Join our official group/channel before connecting wallet or withdrawing.</p>
-        <button class="gold-btn" onclick="openGroup()">📢 Join https://t.me/AFROMININGBOT1</button>
+        <button class="primary-btn" onclick="openGroup()">📢 Join https://t.me/AFROMININGBOT1</button>
       </div>
     </div>
 
@@ -284,7 +278,7 @@ HTML_PAGE = """<!DOCTYPE html>
       <div class="card">
         <h3 style="margin-bottom:8px;">Friends</h3>
         <p class="ulevel" style="margin-bottom:12px;">Invite friends to reach the 50 AFRO minimum withdrawal faster.</p>
-        <button class="gold-btn" onclick="shareInvite()">📤 Share Invite Link</button>
+        <button class="primary-btn" onclick="shareInvite()">📤 Share Invite Link</button>
       </div>
     </div>
 
@@ -292,24 +286,24 @@ HTML_PAGE = """<!DOCTYPE html>
       <div class="card">
         <h3 style="margin-bottom:6px;">Wallet & Withdraw</h3>
         <p class="ulevel" style="margin-bottom:12px;">Minimum: <b>50 AFRO</b> • Payout time: <b>7 days</b></p>
-        <button class="gold-btn" onclick="checkWithdraw()">Withdraw</button>
+        <button class="primary-btn" onclick="checkWithdraw()">Withdraw</button>
 
         <div id="walletBox" style="display:none; margin-top:12px;">
           <input id="walletAddr" type="text" placeholder="Enter Wallet Address" />
-          <button class="gold-btn" style="margin-top:10px;" onclick="submitWithdraw()">Connect Wallet & Withdraw</button>
+          <button class="primary-btn" style="margin-top:10px;" onclick="submitWithdraw()">Connect Wallet & Withdraw</button>
         </div>
 
-        <div class="am-notice" id="walletNotice"></div>
-        <button class="dark-btn" id="joinNowBtn" style="display:none;" onclick="openGroup()">Join Group Now</button>
+        <div class="notice" id="walletNotice"></div>
+        <button class="secondary-btn" id="joinNowBtn" style="display:none;" onclick="openGroup()">Join Group Now</button>
       </div>
     </div>
   </div>
 
-  <nav class="bottom-bar">
-    <button class="tab-btn active" id="tab-mine" onclick="switchPanel('mine')"><span class="ico">⛏️</span><span>Mine</span></button>
-    <button class="tab-btn" id="tab-tasks" onclick="switchPanel('tasks')"><span class="ico">📋</span><span>Tasks</span></button>
-    <button class="tab-btn" id="tab-friends" onclick="switchPanel('friends')"><span class="ico">👥</span><span>Friends</span></button>
-    <button class="tab-btn" id="tab-wallet" onclick="switchPanel('wallet')"><span class="ico">👛</span><span>Wallet</span></button>
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-mine" onclick="switchTab('mine')"><span class="nav-ico">⛏️</span><span>Mine</span></button>
+    <button class="nav-item" id="nav-tasks" onclick="switchTab('tasks')"><span class="nav-ico">📋</span><span>Tasks</span></button>
+    <button class="nav-item" id="nav-friends" onclick="switchTab('friends')"><span class="nav-ico">👥</span><span>Friends</span></button>
+    <button class="nav-item" id="nav-wallet" onclick="switchTab('wallet')"><span class="nav-ico">👛</span><span>Wallet</span></button>
   </nav>
 
   <script>
@@ -318,11 +312,11 @@ HTML_PAGE = """<!DOCTYPE html>
     const initData = (tg && tg.initData) ? tg.initData : "DEV_USER:10001:AFRO_MINER";
     let joinLink = "https://t.me/AFROMININGBOT1";
 
-    function switchPanel(name) {
+    function switchTab(tab) {
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("panel-" + name).classList.add("active");
-      document.getElementById("tab-" + name).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById("panel-" + tab).classList.add("active");
+      document.getElementById("nav-" + tab).classList.add("active");
     }
 
     function openGroup() {
@@ -331,9 +325,9 @@ HTML_PAGE = """<!DOCTYPE html>
     }
 
     function shareInvite() {
-      const shareUrl = "https://t.me/share/url?url=" + encodeURIComponent(joinLink) + "&text=" + encodeURIComponent("Join AFRO MINING BOT!");
-      if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
-      else window.open(shareUrl, "_blank");
+      const url = "https://t.me/share/url?url=" + encodeURIComponent(joinLink) + "&text=" + encodeURIComponent("Join AFRO MINING BOT!");
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+      else window.open(url, "_blank");
     }
 
     function showNotice(id, text, showJoin = false) {
@@ -353,9 +347,9 @@ HTML_PAGE = """<!DOCTYPE html>
       document.getElementById("topBal").textContent = Number(data.balance).toFixed(2) + " AFRO";
       document.getElementById("heroBal").textContent = Number(data.balance).toFixed(3);
       document.getElementById("heroUsd").textContent = "≈ $" + Number(data.usd_value).toFixed(2) + " USD";
-      document.getElementById("ratePill").textContent = "1 AFRO = $" + Number(data.rate_usd || 0.8351).toFixed(4);
-      document.getElementById("energyTxt").textContent = `${data.energy} / ${data.max_energy}`;
-      document.getElementById("energyBar").style.width = Math.max(0, Math.min(100, (data.energy / data.max_energy) * 100)) + "%";
+      document.getElementById("rateBadge").textContent = "1 AFRO = $" + Number(data.rate_usd || 0.8351).toFixed(4);
+      document.getElementById("energyVal").textContent = `${data.energy} / ${data.max_energy}`;
+      document.getElementById("energyFill").style.width = Math.max(0, Math.min(100, (data.energy / data.max_energy) * 100)) + "%";
       if (data.wallet_address) document.getElementById("walletAddr").value = data.wallet_address;
       document.getElementById("autoBtn").textContent = data.auto_mining_active ? "⚡ Auto-Mining Active" : "🚀 Start Auto-Mining";
     }
@@ -369,7 +363,7 @@ HTML_PAGE = """<!DOCTYPE html>
       if (res.ok) render(await res.json());
     }
 
-    document.getElementById("mineCoin").addEventListener("pointerdown", async (e) => {
+    document.getElementById("coinBtn").addEventListener("pointerdown", async (e) => {
       e.preventDefault();
       const res = await fetch("/api/tap", {
         method: "POST",
